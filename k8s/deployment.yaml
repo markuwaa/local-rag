@@ -1,0 +1,45 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-rag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: local-rag
+  template:
+    metadata:
+      labels:
+        app: local-rag
+    spec:
+      containers:
+        - name: local-rag
+          image: local-rag-local-rag:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8501
+          env:
+            - name: OLLAMA_HOST
+              value: "http://host.docker.internal:11434"
+          volumeMounts:
+            - name: chroma-storage
+              mountPath: /app/chroma_db
+      volumes:
+        - name: chroma-storage
+          hostPath:
+            path: /run/desktop/mnt/host/c/Projects/local-rag/chroma_db
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: local-rag
+spec:
+  type: NodePort
+  selector:
+    app: local-rag
+  ports:
+    - port: 8501
+      targetPort: 8501
+      nodePort: 30501

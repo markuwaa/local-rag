@@ -1,0 +1,12 @@
+
+services:
+  local-rag:
+    build: .
+    container_name: local-rag
+    ports:
+      - "8501:8501"
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    volumes:
+      - ./chroma_db:/app/chroma_db
+    restart: unless-stopped
